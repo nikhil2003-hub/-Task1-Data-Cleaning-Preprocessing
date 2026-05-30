@@ -1,0 +1,1468 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**1.Uploading the Dataset file**\n"
+      ],
+      "metadata": {
+        "id": "gA6Slj8dKDMs"
+      }
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 6,
+      "metadata": {
+        "id": "zzOAQ-cd_26L",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 73
+        },
+        "outputId": "8af4d0f4-26b5-4bc4-b8ad-3b88fcde3554"
+      },
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.HTML object>"
+            ],
+            "text/html": [
+              "\n",
+              "     <input type=\"file\" id=\"files-3f7c9d73-e9cc-45cc-b25b-76679fa82300\" name=\"files[]\" multiple disabled\n",
+              "        style=\"border:none\" />\n",
+              "     <output id=\"result-3f7c9d73-e9cc-45cc-b25b-76679fa82300\">\n",
+              "      Upload widget is only available when the cell has been executed in the\n",
+              "      current browser session. Please rerun this cell to enable.\n",
+              "      </output>\n",
+              "      <script>// Copyright 2017 Google LLC\n",
+              "//\n",
+              "// Licensed under the Apache License, Version 2.0 (the \"License\");\n",
+              "// you may not use this file except in compliance with the License.\n",
+              "// You may obtain a copy of the License at\n",
+              "//\n",
+              "//      http://www.apache.org/licenses/LICENSE-2.0\n",
+              "//\n",
+              "// Unless required by applicable law or agreed to in writing, software\n",
+              "// distributed under the License is distributed on an \"AS IS\" BASIS,\n",
+              "// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n",
+              "// See the License for the specific language governing permissions and\n",
+              "// limitations under the License.\n",
+              "\n",
+              "/**\n",
+              " * @fileoverview Helpers for google.colab Python module.\n",
+              " */\n",
+              "(function(scope) {\n",
+              "function span(text, styleAttributes = {}) {\n",
+              "  const element = document.createElement('span');\n",
+              "  element.textContent = text;\n",
+              "  for (const key of Object.keys(styleAttributes)) {\n",
+              "    element.style[key] = styleAttributes[key];\n",
+              "  }\n",
+              "  return element;\n",
+              "}\n",
+              "\n",
+              "// Max number of bytes which will be uploaded at a time.\n",
+              "const MAX_PAYLOAD_SIZE = 100 * 1024;\n",
+              "\n",
+              "function _uploadFiles(inputId, outputId) {\n",
+              "  const steps = uploadFilesStep(inputId, outputId);\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  // Cache steps on the outputElement to make it available for the next call\n",
+              "  // to uploadFilesContinue from Python.\n",
+              "  outputElement.steps = steps;\n",
+              "\n",
+              "  return _uploadFilesContinue(outputId);\n",
+              "}\n",
+              "\n",
+              "// This is roughly an async generator (not supported in the browser yet),\n",
+              "// where there are multiple asynchronous steps and the Python side is going\n",
+              "// to poll for completion of each step.\n",
+              "// This uses a Promise to block the python side on completion of each step,\n",
+              "// then passes the result of the previous step as the input to the next step.\n",
+              "function _uploadFilesContinue(outputId) {\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  const steps = outputElement.steps;\n",
+              "\n",
+              "  const next = steps.next(outputElement.lastPromiseValue);\n",
+              "  return Promise.resolve(next.value.promise).then((value) => {\n",
+              "    // Cache the last promise value to make it available to the next\n",
+              "    // step of the generator.\n",
+              "    outputElement.lastPromiseValue = value;\n",
+              "    return next.value.response;\n",
+              "  });\n",
+              "}\n",
+              "\n",
+              "/**\n",
+              " * Generator function which is called between each async step of the upload\n",
+              " * process.\n",
+              " * @param {string} inputId Element ID of the input file picker element.\n",
+              " * @param {string} outputId Element ID of the output display.\n",
+              " * @return {!Iterable<!Object>} Iterable of next steps.\n",
+              " */\n",
+              "function* uploadFilesStep(inputId, outputId) {\n",
+              "  const inputElement = document.getElementById(inputId);\n",
+              "  inputElement.disabled = false;\n",
+              "\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  outputElement.innerHTML = '';\n",
+              "\n",
+              "  const pickedPromise = new Promise((resolve) => {\n",
+              "    inputElement.addEventListener('change', (e) => {\n",
+              "      resolve(e.target.files);\n",
+              "    });\n",
+              "  });\n",
+              "\n",
+              "  const cancel = document.createElement('button');\n",
+              "  inputElement.parentElement.appendChild(cancel);\n",
+              "  cancel.textContent = 'Cancel upload';\n",
+              "  const cancelPromise = new Promise((resolve) => {\n",
+              "    cancel.onclick = () => {\n",
+              "      resolve(null);\n",
+              "    };\n",
+              "  });\n",
+              "\n",
+              "  // Wait for the user to pick the files.\n",
+              "  const files = yield {\n",
+              "    promise: Promise.race([pickedPromise, cancelPromise]),\n",
+              "    response: {\n",
+              "      action: 'starting',\n",
+              "    }\n",
+              "  };\n",
+              "\n",
+              "  cancel.remove();\n",
+              "\n",
+              "  // Disable the input element since further picks are not allowed.\n",
+              "  inputElement.disabled = true;\n",
+              "\n",
+              "  if (!files) {\n",
+              "    return {\n",
+              "      response: {\n",
+              "        action: 'complete',\n",
+              "      }\n",
+              "    };\n",
+              "  }\n",
+              "\n",
+              "  for (const file of files) {\n",
+              "    const li = document.createElement('li');\n",
+              "    li.append(span(file.name, {fontWeight: 'bold'}));\n",
+              "    li.append(span(\n",
+              "        `(${file.type || 'n/a'}) - ${file.size} bytes, ` +\n",
+              "        `last modified: ${\n",
+              "            file.lastModifiedDate ? file.lastModifiedDate.toLocaleDateString() :\n",
+              "                                    'n/a'} - `));\n",
+              "    const percent = span('0% done');\n",
+              "    li.appendChild(percent);\n",
+              "\n",
+              "    outputElement.appendChild(li);\n",
+              "\n",
+              "    const fileDataPromise = new Promise((resolve) => {\n",
+              "      const reader = new FileReader();\n",
+              "      reader.onload = (e) => {\n",
+              "        resolve(e.target.result);\n",
+              "      };\n",
+              "      reader.readAsArrayBuffer(file);\n",
+              "    });\n",
+              "    // Wait for the data to be ready.\n",
+              "    let fileData = yield {\n",
+              "      promise: fileDataPromise,\n",
+              "      response: {\n",
+              "        action: 'continue',\n",
+              "      }\n",
+              "    };\n",
+              "\n",
+              "    // Use a chunked sending to avoid message size limits. See b/62115660.\n",
+              "    let position = 0;\n",
+              "    do {\n",
+              "      const length = Math.min(fileData.byteLength - position, MAX_PAYLOAD_SIZE);\n",
+              "      const chunk = new Uint8Array(fileData, position, length);\n",
+              "      position += length;\n",
+              "\n",
+              "      const base64 = btoa(String.fromCharCode.apply(null, chunk));\n",
+              "      yield {\n",
+              "        response: {\n",
+              "          action: 'append',\n",
+              "          file: file.name,\n",
+              "          data: base64,\n",
+              "        },\n",
+              "      };\n",
+              "\n",
+              "      let percentDone = fileData.byteLength === 0 ?\n",
+              "          100 :\n",
+              "          Math.round((position / fileData.byteLength) * 100);\n",
+              "      percent.textContent = `${percentDone}% done`;\n",
+              "\n",
+              "    } while (position < fileData.byteLength);\n",
+              "  }\n",
+              "\n",
+              "  // All done.\n",
+              "  yield {\n",
+              "    response: {\n",
+              "      action: 'complete',\n",
+              "    }\n",
+              "  };\n",
+              "}\n",
+              "\n",
+              "scope.google = scope.google || {};\n",
+              "scope.google.colab = scope.google.colab || {};\n",
+              "scope.google.colab._files = {\n",
+              "  _uploadFiles,\n",
+              "  _uploadFilesContinue,\n",
+              "};\n",
+              "})(self);\n",
+              "</script> "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Saving titanic.csv to titanic (1).csv\n"
+          ]
+        }
+      ],
+      "source": [
+        "from google.colab import files\n",
+        "uploaded = files.upload()"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**2.Import Libraries**\n"
+      ],
+      "metadata": {
+        "id": "XXgS6K3xKNln"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd\n",
+        "import numpy as np\n",
+        "import matplotlib.pyplot as plt\n",
+        "import seaborn as sns"
+      ],
+      "metadata": {
+        "id": "4OkkfKFdKBG8"
+      },
+      "execution_count": 22,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**3.Loading the dataset**\n"
+      ],
+      "metadata": {
+        "id": "IUfaKNwYLXOt"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = pd.read_csv('titanic.csv')\n",
+        "df.head()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 206
+        },
+        "id": "GQKCQHqZLTTM",
+        "outputId": "c542b36f-4d96-4acd-804b-6a5bc1cc9cb9"
+      },
+      "execution_count": 23,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "   PassengerId  Survived  Pclass  \\\n",
+              "0            1         0       3   \n",
+              "1            2         1       1   \n",
+              "2            3         1       3   \n",
+              "3            4         1       1   \n",
+              "4            5         0       3   \n",
+              "\n",
+              "                                                Name     Sex   Age  SibSp  \\\n",
+              "0                            Braund, Mr. Owen Harris    male  22.0      1   \n",
+              "1  Cumings, Mrs. John Bradley (Florence Briggs Th...  female  38.0      1   \n",
+              "2                             Heikkinen, Miss. Laina  female  26.0      0   \n",
+              "3       Futrelle, Mrs. Jacques Heath (Lily May Peel)  female  35.0      1   \n",
+              "4                           Allen, Mr. William Henry    male  35.0      0   \n",
+              "\n",
+              "   Parch            Ticket     Fare Cabin Embarked  \n",
+              "0      0         A/5 21171   7.2500   NaN        S  \n",
+              "1      0          PC 17599  71.2833   C85        C  \n",
+              "2      0  STON/O2. 3101282   7.9250   NaN        S  \n",
+              "3      0            113803  53.1000  C123        S  \n",
+              "4      0            373450   8.0500   NaN        S  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-db287dab-ec33-4cb2-a177-7cfc627f69a5\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>PassengerId</th>\n",
+              "      <th>Survived</th>\n",
+              "      <th>Pclass</th>\n",
+              "      <th>Name</th>\n",
+              "      <th>Sex</th>\n",
+              "      <th>Age</th>\n",
+              "      <th>SibSp</th>\n",
+              "      <th>Parch</th>\n",
+              "      <th>Ticket</th>\n",
+              "      <th>Fare</th>\n",
+              "      <th>Cabin</th>\n",
+              "      <th>Embarked</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Braund, Mr. Owen Harris</td>\n",
+              "      <td>male</td>\n",
+              "      <td>22.0</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>A/5 21171</td>\n",
+              "      <td>7.2500</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>S</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>2</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>Cumings, Mrs. John Bradley (Florence Briggs Th...</td>\n",
+              "      <td>female</td>\n",
+              "      <td>38.0</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>PC 17599</td>\n",
+              "      <td>71.2833</td>\n",
+              "      <td>C85</td>\n",
+              "      <td>C</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>3</td>\n",
+              "      <td>1</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Heikkinen, Miss. Laina</td>\n",
+              "      <td>female</td>\n",
+              "      <td>26.0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>STON/O2. 3101282</td>\n",
+              "      <td>7.9250</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>S</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>4</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>Futrelle, Mrs. Jacques Heath (Lily May Peel)</td>\n",
+              "      <td>female</td>\n",
+              "      <td>35.0</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>113803</td>\n",
+              "      <td>53.1000</td>\n",
+              "      <td>C123</td>\n",
+              "      <td>S</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>5</td>\n",
+              "      <td>0</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Allen, Mr. William Henry</td>\n",
+              "      <td>male</td>\n",
+              "      <td>35.0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>373450</td>\n",
+              "      <td>8.0500</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>S</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-db287dab-ec33-4cb2-a177-7cfc627f69a5')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-db287dab-ec33-4cb2-a177-7cfc627f69a5 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-db287dab-ec33-4cb2-a177-7cfc627f69a5');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 891,\n  \"fields\": [\n    {\n      \"column\": \"PassengerId\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 257,\n        \"min\": 1,\n        \"max\": 891,\n        \"num_unique_values\": 891,\n        \"samples\": [\n          710,\n          440,\n          841\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Survived\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 1,\n        \"num_unique_values\": 2,\n        \"samples\": [\n          1,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Pclass\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 1,\n        \"max\": 3,\n        \"num_unique_values\": 3,\n        \"samples\": [\n          3,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Name\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 891,\n        \"samples\": [\n          \"Moubarek, Master. Halim Gonios (\\\"William George\\\")\",\n          \"Kvillner, Mr. Johan Henrik Johannesson\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Sex\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 2,\n        \"samples\": [\n          \"female\",\n          \"male\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Age\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 14.526497332334044,\n        \"min\": 0.42,\n        \"max\": 80.0,\n        \"num_unique_values\": 88,\n        \"samples\": [\n          0.75,\n          22.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"SibSp\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 1,\n        \"min\": 0,\n        \"max\": 8,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          1,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Parch\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 6,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          0,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Ticket\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 681,\n        \"samples\": [\n          \"11774\",\n          \"248740\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Fare\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 49.693428597180905,\n        \"min\": 0.0,\n        \"max\": 512.3292,\n        \"num_unique_values\": 248,\n        \"samples\": [\n          11.2417,\n          51.8625\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Cabin\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 147,\n        \"samples\": [\n          \"D45\",\n          \"B49\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Embarked\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"S\",\n          \"C\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 23
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**4.Explore Dataset**"
+      ],
+      "metadata": {
+        "id": "rAp1uK0FSNp_"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(df.info())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "KaslaCqFLTQN",
+        "outputId": "d69e530e-2933-4330-c554-44447181b8ff"
+      },
+      "execution_count": 24,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "RangeIndex: 891 entries, 0 to 890\n",
+            "Data columns (total 12 columns):\n",
+            " #   Column       Non-Null Count  Dtype  \n",
+            "---  ------       --------------  -----  \n",
+            " 0   PassengerId  891 non-null    int64  \n",
+            " 1   Survived     891 non-null    int64  \n",
+            " 2   Pclass       891 non-null    int64  \n",
+            " 3   Name         891 non-null    object \n",
+            " 4   Sex          891 non-null    object \n",
+            " 5   Age          714 non-null    float64\n",
+            " 6   SibSp        891 non-null    int64  \n",
+            " 7   Parch        891 non-null    int64  \n",
+            " 8   Ticket       891 non-null    object \n",
+            " 9   Fare         891 non-null    float64\n",
+            " 10  Cabin        204 non-null    object \n",
+            " 11  Embarked     889 non-null    object \n",
+            "dtypes: float64(2), int64(5), object(5)\n",
+            "memory usage: 83.7+ KB\n",
+            "None\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(df.isnull().sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "KhC_tevuL_yG",
+        "outputId": "a43aad87-beb5-450e-c5ce-6a3c379a2cf1"
+      },
+      "execution_count": 25,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "PassengerId      0\n",
+            "Survived         0\n",
+            "Pclass           0\n",
+            "Name             0\n",
+            "Sex              0\n",
+            "Age            177\n",
+            "SibSp            0\n",
+            "Parch            0\n",
+            "Ticket           0\n",
+            "Fare             0\n",
+            "Cabin          687\n",
+            "Embarked         2\n",
+            "dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**5.Handle Missing Values**"
+      ],
+      "metadata": {
+        "id": "c0X5qj5hStQ-"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df['Age'].fillna(df['Age'].median(), inplace=True)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "EX8G67FDNNpu",
+        "outputId": "07d3af1f-f0ec-4ba9-feed-d49f77e4250b"
+      },
+      "execution_count": 26,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_4724/1933487976.py:1: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.\n",
+            "The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.\n",
+            "\n",
+            "For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.\n",
+            "\n",
+            "\n",
+            "  df['Age'].fillna(df['Age'].median(), inplace=True)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df['Embarked'].fillna(df['Embarked'].mode()[0], inplace=True)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "BUHbvvwNNNX8",
+        "outputId": "396f64fe-9264-45b8-db60-e8304e128e5a"
+      },
+      "execution_count": 27,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_4724/3744086084.py:1: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.\n",
+            "The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.\n",
+            "\n",
+            "For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.\n",
+            "\n",
+            "\n",
+            "  df['Embarked'].fillna(df['Embarked'].mode()[0], inplace=True)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.drop('Cabin', axis=1, inplace=True)\n"
+      ],
+      "metadata": {
+        "id": "VIc3RqKxNNUv"
+      },
+      "execution_count": 28,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(df.isnull().sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "gHdai2FrNX4b",
+        "outputId": "ebdbe431-f392-4377-a177-4240795b24b2"
+      },
+      "execution_count": 29,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "PassengerId    0\n",
+            "Survived       0\n",
+            "Pclass         0\n",
+            "Name           0\n",
+            "Sex            0\n",
+            "Age            0\n",
+            "SibSp          0\n",
+            "Parch          0\n",
+            "Ticket         0\n",
+            "Fare           0\n",
+            "Embarked       0\n",
+            "dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**6.Convert Categorical Data to Numerical**"
+      ],
+      "metadata": {
+        "id": "lLxInCJwOJrU"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from sklearn.preprocessing import LabelEncoder\n",
+        "\n",
+        "le = LabelEncoder()\n",
+        "\n",
+        "df['Sex'] = le.fit_transform(df['Sex'])\n",
+        "df['Embarked'] = le.fit_transform(df['Embarked'])"
+      ],
+      "metadata": {
+        "id": "YuN6C1m6ObVS"
+      },
+      "execution_count": 30,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.head()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 206
+        },
+        "id": "JSBg_X4SOhvq",
+        "outputId": "236dfa74-8360-49d6-86a9-4a42e18a42a4"
+      },
+      "execution_count": 31,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "   PassengerId  Survived  Pclass  \\\n",
+              "0            1         0       3   \n",
+              "1            2         1       1   \n",
+              "2            3         1       3   \n",
+              "3            4         1       1   \n",
+              "4            5         0       3   \n",
+              "\n",
+              "                                                Name  Sex   Age  SibSp  Parch  \\\n",
+              "0                            Braund, Mr. Owen Harris    1  22.0      1      0   \n",
+              "1  Cumings, Mrs. John Bradley (Florence Briggs Th...    0  38.0      1      0   \n",
+              "2                             Heikkinen, Miss. Laina    0  26.0      0      0   \n",
+              "3       Futrelle, Mrs. Jacques Heath (Lily May Peel)    0  35.0      1      0   \n",
+              "4                           Allen, Mr. William Henry    1  35.0      0      0   \n",
+              "\n",
+              "             Ticket     Fare  Embarked  \n",
+              "0         A/5 21171   7.2500         2  \n",
+              "1          PC 17599  71.2833         0  \n",
+              "2  STON/O2. 3101282   7.9250         2  \n",
+              "3            113803  53.1000         2  \n",
+              "4            373450   8.0500         2  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-fa9a297a-ca6d-4ba6-91cd-eae2d34cbdd9\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>PassengerId</th>\n",
+              "      <th>Survived</th>\n",
+              "      <th>Pclass</th>\n",
+              "      <th>Name</th>\n",
+              "      <th>Sex</th>\n",
+              "      <th>Age</th>\n",
+              "      <th>SibSp</th>\n",
+              "      <th>Parch</th>\n",
+              "      <th>Ticket</th>\n",
+              "      <th>Fare</th>\n",
+              "      <th>Embarked</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Braund, Mr. Owen Harris</td>\n",
+              "      <td>1</td>\n",
+              "      <td>22.0</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>A/5 21171</td>\n",
+              "      <td>7.2500</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>2</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>Cumings, Mrs. John Bradley (Florence Briggs Th...</td>\n",
+              "      <td>0</td>\n",
+              "      <td>38.0</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>PC 17599</td>\n",
+              "      <td>71.2833</td>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>3</td>\n",
+              "      <td>1</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Heikkinen, Miss. Laina</td>\n",
+              "      <td>0</td>\n",
+              "      <td>26.0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>STON/O2. 3101282</td>\n",
+              "      <td>7.9250</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>4</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>Futrelle, Mrs. Jacques Heath (Lily May Peel)</td>\n",
+              "      <td>0</td>\n",
+              "      <td>35.0</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>113803</td>\n",
+              "      <td>53.1000</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>5</td>\n",
+              "      <td>0</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Allen, Mr. William Henry</td>\n",
+              "      <td>1</td>\n",
+              "      <td>35.0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>373450</td>\n",
+              "      <td>8.0500</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-fa9a297a-ca6d-4ba6-91cd-eae2d34cbdd9')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-fa9a297a-ca6d-4ba6-91cd-eae2d34cbdd9 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-fa9a297a-ca6d-4ba6-91cd-eae2d34cbdd9');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 891,\n  \"fields\": [\n    {\n      \"column\": \"PassengerId\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 257,\n        \"min\": 1,\n        \"max\": 891,\n        \"num_unique_values\": 891,\n        \"samples\": [\n          710,\n          440,\n          841\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Survived\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 1,\n        \"num_unique_values\": 2,\n        \"samples\": [\n          1,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Pclass\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 1,\n        \"max\": 3,\n        \"num_unique_values\": 3,\n        \"samples\": [\n          3,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Name\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 891,\n        \"samples\": [\n          \"Moubarek, Master. Halim Gonios (\\\"William George\\\")\",\n          \"Kvillner, Mr. Johan Henrik Johannesson\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Sex\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 1,\n        \"num_unique_values\": 2,\n        \"samples\": [\n          0,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Age\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 13.019696550973194,\n        \"min\": 0.42,\n        \"max\": 80.0,\n        \"num_unique_values\": 88,\n        \"samples\": [\n          0.75,\n          22.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"SibSp\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 1,\n        \"min\": 0,\n        \"max\": 8,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          1,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Parch\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 6,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          0,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Ticket\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 681,\n        \"samples\": [\n          \"11774\",\n          \"248740\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Fare\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 49.693428597180905,\n        \"min\": 0.0,\n        \"max\": 512.3292,\n        \"num_unique_values\": 248,\n        \"samples\": [\n          11.2417,\n          51.8625\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Embarked\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 2,\n        \"num_unique_values\": 3,\n        \"samples\": [\n          2,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 31
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**7.Feature Scaling**"
+      ],
+      "metadata": {
+        "id": "jlPn1iLLTAdw"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from sklearn.preprocessing import StandardScaler\n",
+        "\n",
+        "scaler = StandardScaler()\n",
+        "\n",
+        "df[['Age','Fare']] = scaler.fit_transform(df[['Age','Fare']])"
+      ],
+      "metadata": {
+        "id": "AzRAWAHbOhtL"
+      },
+      "execution_count": 32,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.head()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 206
+        },
+        "id": "Ll9iLbrnOvWc",
+        "outputId": "b4415df8-c673-48ec-8bae-c340b84f2080"
+      },
+      "execution_count": 33,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "   PassengerId  Survived  Pclass  \\\n",
+              "0            1         0       3   \n",
+              "1            2         1       1   \n",
+              "2            3         1       3   \n",
+              "3            4         1       1   \n",
+              "4            5         0       3   \n",
+              "\n",
+              "                                                Name  Sex       Age  SibSp  \\\n",
+              "0                            Braund, Mr. Owen Harris    1 -0.565736      1   \n",
+              "1  Cumings, Mrs. John Bradley (Florence Briggs Th...    0  0.663861      1   \n",
+              "2                             Heikkinen, Miss. Laina    0 -0.258337      0   \n",
+              "3       Futrelle, Mrs. Jacques Heath (Lily May Peel)    0  0.433312      1   \n",
+              "4                           Allen, Mr. William Henry    1  0.433312      0   \n",
+              "\n",
+              "   Parch            Ticket      Fare  Embarked  \n",
+              "0      0         A/5 21171 -0.502445         2  \n",
+              "1      0          PC 17599  0.786845         0  \n",
+              "2      0  STON/O2. 3101282 -0.488854         2  \n",
+              "3      0            113803  0.420730         2  \n",
+              "4      0            373450 -0.486337         2  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-d21b0295-469d-423b-9fe6-87ab10118153\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>PassengerId</th>\n",
+              "      <th>Survived</th>\n",
+              "      <th>Pclass</th>\n",
+              "      <th>Name</th>\n",
+              "      <th>Sex</th>\n",
+              "      <th>Age</th>\n",
+              "      <th>SibSp</th>\n",
+              "      <th>Parch</th>\n",
+              "      <th>Ticket</th>\n",
+              "      <th>Fare</th>\n",
+              "      <th>Embarked</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Braund, Mr. Owen Harris</td>\n",
+              "      <td>1</td>\n",
+              "      <td>-0.565736</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>A/5 21171</td>\n",
+              "      <td>-0.502445</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>2</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>Cumings, Mrs. John Bradley (Florence Briggs Th...</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0.663861</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>PC 17599</td>\n",
+              "      <td>0.786845</td>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>3</td>\n",
+              "      <td>1</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Heikkinen, Miss. Laina</td>\n",
+              "      <td>0</td>\n",
+              "      <td>-0.258337</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>STON/O2. 3101282</td>\n",
+              "      <td>-0.488854</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>4</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>Futrelle, Mrs. Jacques Heath (Lily May Peel)</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0.433312</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0</td>\n",
+              "      <td>113803</td>\n",
+              "      <td>0.420730</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>5</td>\n",
+              "      <td>0</td>\n",
+              "      <td>3</td>\n",
+              "      <td>Allen, Mr. William Henry</td>\n",
+              "      <td>1</td>\n",
+              "      <td>0.433312</td>\n",
+              "      <td>0</td>\n",
+              "      <td>0</td>\n",
+              "      <td>373450</td>\n",
+              "      <td>-0.486337</td>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-d21b0295-469d-423b-9fe6-87ab10118153')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-d21b0295-469d-423b-9fe6-87ab10118153 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-d21b0295-469d-423b-9fe6-87ab10118153');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 891,\n  \"fields\": [\n    {\n      \"column\": \"PassengerId\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 257,\n        \"min\": 1,\n        \"max\": 891,\n        \"num_unique_values\": 891,\n        \"samples\": [\n          710,\n          440,\n          841\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Survived\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 1,\n        \"num_unique_values\": 2,\n        \"samples\": [\n          1,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Pclass\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 1,\n        \"max\": 3,\n        \"num_unique_values\": 3,\n        \"samples\": [\n          3,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Name\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 891,\n        \"samples\": [\n          \"Moubarek, Master. Halim Gonios (\\\"William George\\\")\",\n          \"Kvillner, Mr. Johan Henrik Johannesson\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Sex\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 1,\n        \"num_unique_values\": 2,\n        \"samples\": [\n          0,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Age\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 1.000561640033049,\n        \"min\": -2.224156079948338,\n        \"max\": 3.8915544515600136,\n        \"num_unique_values\": 88,\n        \"samples\": [\n          -2.1987956316523123,\n          -0.5657364610748746\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"SibSp\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 1,\n        \"min\": 0,\n        \"max\": 8,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          1,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Parch\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 6,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          0,\n          1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Ticket\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 681,\n        \"samples\": [\n          \"11774\",\n          \"248740\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Fare\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 1.0005616400330462,\n        \"min\": -0.6484216535389205,\n        \"max\": 9.667166525013505,\n        \"num_unique_values\": 248,\n        \"samples\": [\n          -0.42207354059350805,\n          0.395813560675251\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Embarked\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0,\n        \"min\": 0,\n        \"max\": 2,\n        \"num_unique_values\": 3,\n        \"samples\": [\n          2,\n          0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 33
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**8.Detect Outliers**"
+      ],
+      "metadata": {
+        "id": "Eaur0_HqTIu1"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "plt.figure(figsize=(8,5))\n",
+        "sns.boxplot(x=df['Fare'])\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 465
+        },
+        "id": "MSdNB2mCO2YA",
+        "outputId": "4860e2b2-09f2-4f90-fa98-25de351bb5b9"
+      },
+      "execution_count": 34,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 800x500 with 1 Axes>"
+            ],
+            "image/png": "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w+K8886L3/3ud+Uei3749re/HYVCIa6//vpyj8IevP3223HhhRfG0KFDo66uLk444YT49a9/Xe6x6EV7e3vcfPPNMXr06Kirq4uPfvSj8c///M97/J23HFiLFi2Kc889N5qbm6NQKMS///u/d9leLBbjn/7pn+KYY46Jurq6mDx5cvz+97/v9/0Iwn766U9/GtOnT49bbrklfvOb38RJJ50UZ555Zqxdu7bco9GD559/Pq655pr45S9/GU8//XRs3749zjjjjNi4cWO5R6MPlixZErNnz44TTzyx3KOwB++9915MmjQpBgwYEE899VS8/vrrcccdd8SRRx5Z7tHoxe233x733ntvfO9734v/+Z//idtvvz2+853vxN13313u0djJxo0b46STTop77rmnx+3f+c534q677opZs2bFr371q6ivr48zzzwztmzZ0q/78WNn+um0006LiRMnxve+972I+OB3Oo8cOTK+/OUvx4033ljm6diTP/3pTzFs2LB4/vnn49Of/nS5x2E32tra4uSTT47vf//7ceutt8Zf/MVfxHe/+91yj0UvbrzxxnjxxRfjP//zP8s9Cn00derUaGpqih/84Aely/7mb/4m6urqYu7cuWWcjN4UCoV49NFH47zzzouID84ONjc3x9e+9rW44YYbIiJi/fr10dTUFD/84Q/jC1/4Qp/XdoawH7Zt2xYvv/xyTJ48uXRZRUVFTJ48ORYvXlzGyeir9evXR0REY2NjmSdhT6655po455xzuvx54+D12GOPxSmnnBLTpk2LYcOGxYQJE+Jf//Vfyz0Wu/GpT30qnn322Vi+fHlERPz3f/93vPDCCzFlypQyT0ZfrVixIlavXt3l/5MNDQ1x2mmn9btLqvb1cIezdevWRXt7ezQ1NXW5vKmpKZYtW1amqeirjo6OuP7662PSpElx/PHHl3scdmPevHnxm9/8JpYsWVLuUeijN954I+69996YPn16fPOb34wlS5bEV77ylaiuro5LLrmk3OPRgxtvvDFaW1tj3LhxUVlZGe3t7TFjxoxoaWkp92j00erVqyMieuySzm19JQhJ45prronf/va38cILL5R7FHbjrbfeiuuuuy6efvrpqK2tLfc49FFHR0eccsopcdttt0VExIQJE+K3v/1tzJo1SxAepObPnx8PPvhg/OQnP4njjjsuli5dGtdff300Nzc7Zgl5ybgfjjrqqKisrIw1a9Z0uXzNmjUxfPjwMk1FX1x77bXxxBNPxHPPPRcjRowo9zjsxssvvxxr166Nk08+OaqqqqKqqiqef/75uOuuu6Kqqira29vLPSI9OOaYY2L8+PFdLvvEJz4RK1euLNNE7Mk//MM/xI033hhf+MIX4oQTToiLLroovvrVr8bMmTPLPRp91Nke+6JLBGE/VFdXxyc/+cl49tlnS5d1dHTEs88+G6effnoZJ6M3xWIxrr322nj00UfjF7/4RYwePbrcI7EHn/vc5+LVV1+NpUuXlr5OOeWUaGlpiaVLl0ZlZWW5R6QHkyZN6vYjnZYvXx7HHntsmSZiTzZt2hQVFV0zoLKyMjo6Oso0Ef01evToGD58eJcuaW1tjV/96lf97hIvGffT9OnT45JLLolTTjklTj311Pjud78bGzdujEsvvbTco9GDa665Jn7yk5/EggULYvDgwaX3VDQ0NERdXV2Zp6MngwcP7vYez/r6+hg6dKj3fh7EvvrVr8anPvWpuO222+KCCy6Il156KebMmRNz5swp92j04txzz40ZM2bEqFGj4rjjjov/+q//ijvvvDMuu+yyco/GTtra2uJ///d/S9+vWLEili5dGo2NjTFq1Ki4/vrr49Zbb42Pf/zjMXr06Lj55pujubm59EnkPivSb3fffXdx1KhRxerq6uKpp55a/OUvf1nukehFRPT4df/995d7NPrhM5/5TPG6664r9xjsweOPP148/vjjizU1NcVx48YV58yZU+6R2I3W1tbiddddVxw1alSxtra2OGbMmOJNN91U3Lp1a7lHYyfPPfdcj89jl1xySbFYLBY7OjqKN998c7GpqalYU1NT/NznPlf83e9+1+/78XMIAQCS8x5CAIDkBCEAQHKCEAAgOUEIAJCcIAQASE4QAgAkJwgBAJIThAAAyQlC4LD1pS99KQqFQrevnX8NFAB+lzFwmDvrrLPi/vvv73LZ0Ucf3a812tvbo1AoREWFv0MDhyf/dwMOazU1NTF8+PAuX//yL/8SJ5xwQtTX18fIkSPj6quvjra2ttJtfvjDH8YRRxwRjz32WIwfPz5qampi5cqVsXXr1rjhhhviz/7sz6K+vj5OO+20+I//+I/yPTiAfUQQAulUVFTEXXfdFa+99lr86Ec/il/84hfx9a9/vct1Nm3aFLfffnvcd9998dprr8WwYcPi2muvjcWLF8e8efPilVdeiWnTpsVZZ50Vv//978v0SAD2jUKxWCyWewiA/eFLX/pSzJ07N2pra0uXTZkyJR5++OEu1/u3f/u3uPLKK2PdunUR8cEZwksvvTSWLl0aJ510UkRErFy5MsaMGRMrV66M5ubm0m0nT54cp556atx2220H4BEB7B/eQwgc1j772c/GvffeW/q+vr4+nnnmmZg5c2YsW7YsWltbY8eOHbFly5bYtGlTDBw4MCIiqqur48QTTyzd7tVXX4329vYYO3Zsl/W3bt0aQ4cOPTAPBmA/EYTAYa2+vj4+9rGPlb7/v//7v5g6dWpcddVVMWPGjGhsbIwXXnghLr/88ti2bVspCOvq6qJQKJRu19bWFpWVlfHyyy9HZWVll/sYNGjQgXkwAPuJIARSefnll6OjoyPuuOOO0qeG58+fv8fbTZgwIdrb22Pt2rXxV3/1V/t7TIADyodKgFQ+9rGPxfbt2+Puu++ON954Ix544IGYNWvWHm83duzYaGlpiYsvvjgeeeSRWLFiRbz00ksxc+bMePLJJw/A5AD7jyAEUjnppJPizjvvjNtvvz2OP/74ePDBB2PmzJl9uu39998fF198cXzta1+LP//zP4/zzjsvlixZEqNGjdrPUwPsXz5lDACQnDOEAADJCUIAgOQEIQBAcoIQACA5QQgAkJwgBABIThACACQnCAEAkhOEAADJCUIAgOQEIQBAcoIQACC5/w8RWORr8wKMQwAAAABJRU5ErkJggg==\n"
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**9.Remove Outliers**"
+      ],
+      "metadata": {
+        "id": "hULj4ytSTP8K"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "Q1 = df['Fare'].quantile(0.25)\n",
+        "Q3 = df['Fare'].quantile(0.75)\n",
+        "\n",
+        "IQR = Q3 - Q1\n",
+        "\n",
+        "lower = Q1 - 1.5 * IQR\n",
+        "upper = Q3 + 1.5 * IQR\n",
+        "\n",
+        "df = df[(df['Fare'] >= lower) & (df['Fare'] <= upper)]"
+      ],
+      "metadata": {
+        "id": "JA1P_e3HO4p3"
+      },
+      "execution_count": 35,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "sns.boxplot(x=df['Fare'])\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 449
+        },
+        "id": "StdZDLE2O9Ao",
+        "outputId": "1fb53c3d-ebbe-4ce6-de05-8ec5c9ce377a"
+      },
+      "execution_count": 36,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 640x480 with 1 Axes>"
+            ],
+            "image/png": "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8ccfL9GkpdOXNbn33nvjwgsvjFNPPTVOPfXUmDlz5hHX8ETU19tJj+bm5qioqIgPfOADxR2wxPq6Hjt37owFCxbEmDFjoqamJiZNmnTi/b+TBohZs2alc889Nz399NPpxz/+cTrrrLPSRz7ykTc85qc//Wmqra1NS5YsSb/4xS/SCy+8kL7zne+kvXv3lmjq4urPmvS488470yWXXJIiIj388MPFHbSE+rom69atS5dddllauXJl2rhxY/qv//qv9La3vS198IMfLOHUx05zc3Oqrq5Oy5YtS+vXr0+f+MQn0ogRI9K2bdsOuf9PfvKTVFVVlf75n/85bdiwIS1cuDANHjw4rVu3rsSTF09f1+SjH/1oampqSs8//3z65S9/mebNm5fq6urSyy+/XOLJi6eva9KjtbU1jR07Nl144YVpzpw5pRm2BPq6Hh0dHeld73pX+su//Mu0evXq1Nramp566qm0Zs2aEk/+5gyIQNiwYUOKiPSzn/2ssO0//uM/UkVFRfqf//mfwx43Y8aMtHDhwlKMWHL9XZOUUnr++efT2LFj0yuvvDKgAuHNrMmBHnzwwVRdXZ327dtXjDGLavr06WnBggWFj7u6ulJDQ0NasmTJIff/0Ic+lC699NJe22bMmJGuvfbaos5ZSn1dk4Pt378/DR8+PH37298u1ogl15812b9/f7rgggvSN77xjfTxj398QAVCX9fj7rvvThMnTkydnZ2lGrEoBsSvGFpaWmLEiBHxrne9q7Bt5syZUVlZGc8888whj3n11VfjmWeeiVGjRsUFF1wQ9fX1cfHFF8fq1atLNXZR9WdNIiJ2794dH/3oR6OpqSlGjx5dilFLpr9rcrC2traora2NQYP6/adMyqKzszOee+65mDlzZmFbZWVlzJw5M1paWg55TEtLS6/9IyL+4i/+4rD7n2j6syYH2717d+zbty9GjhxZrDFLqr9r8oUvfCFGjRoV8+fPL8WYJdOf9Vi5cmU0NjbGggULor6+Pt75znfGF7/4xejq6irV2MfEgAiErVu3xqhRo3ptGzRoUIwcOTK2bt16yGM2bdoUERGf//zn4xOf+ET84Ac/iD/6oz+K973vffHiiy8WfeZi68+aRER86lOfigsuuCDmzJlT7BFLrr9rcqDt27fHP/3TP8U111xTjBGLavv27dHV1RX19fW9ttfX1x/2+m/durVP+59o+rMmB/uHf/iHaGhoyELqRNWfNVm9enXcd999ce+995ZixJLqz3ps2rQpHnrooejq6orHH388Pve5z8Udd9wRixcvLsXIx8xxHQif+cxnoqKi4g3fXnjhhX6du7u7OyIirr322rjqqqti2rRp8eUvfznOPvvsWLZs2bG8GsdUMddk5cqV8eSTT8ZXvvKVYzt0kRVzTQ7U3t4el156aZxzzjnx+c9//s0Pzgnvtttui+bm5nj44YdjyJAh5R6nLHbt2hVXXHFF3HvvvXHaaaeVe5zjQnd3d4waNSruueeeOP/88+PDH/5wfPazn42lS5eWe7Q+Oa7vI/30pz8d8+bNe8N9Jk6cGKNHj45XX3211/b9+/fHjh07Dns3+ZgxYyIi4pxzzum1/R3veEds3ry5/0MXWTHX5Mknn4zf/OY3MWLEiF7bP/jBD8aFF14YTz311JuYvHiKuSY9du3aFbNmzYrhw4fHww8/HIMHD36zY5fcaaedFlVVVbFt27Ze27dt23bY6z969Og+7X+i6c+a9PjSl74Ut912WzzxxBMxderUYo5ZUn1dk9/85jfx29/+Nv7qr/6qsK3nB7BBgwbFr371qzjzzDOLO3QR9ec2MmbMmBg8eHBUVVUVtr3jHe+IrVu3RmdnZ1RXVxd15mOm3A+COBZ6Hnz285//vLDtP//zP9/wwWfd3d2poaEhe5Dieeedl26++eaizlsK/VmTV155Ja1bt67XW0Sku+66K23atKlUoxdNf9YkpZTa2trSu9/97nTxxRen3//+96UYtWimT5+ebrzxxsLHXV1daezYsW/4IMXZs2f32tbY2DjgHqTYlzVJKaXbb7891dbWppaWllKMWHJ9WZM9e/ZkXzfmzJmT3vve96Z169aljo6OUo5eFH29jdx8881pwoQJqaurq7DtK1/5ShozZkzRZz2WBkQgpPT609emTZuWnnnmmbR69er0tre9rdfT115++eV09tlnp2eeeaaw7ctf/nKqra1NK1asSC+++GJauHBhGjJkSNq4cWM5rsIx1581OVgMoGcxpNT3NWlra0szZsxIU6ZMSRs3bkyvvPJK4W3//v3luhr91tzcnGpqatK3vvWttGHDhnTNNdekESNGpK1bt6aUUrriiivSZz7zmcL+P/nJT9KgQYPSl770pfTLX/4yLVq0aEA+zbEva3Lbbbel6urq9NBDD/W6PezatatcV+GY6+uaHGygPYuhr+uxefPmNHz48HTjjTemX/3qV+nf//3f06hRo9LixYvLdRX6ZcAEwv/+7/+mj3zkI+ktb3lLqq2tTVdddVWv/2FbW1tTRKQf/ehHvY5bsmRJOv3009Mpp5ySGhsb049//OMST148/V2TAw20QOjrmvzoRz9KEXHIt9bW1vJciTfpq1/9aho/fnyqrq5O06dPT08//XTh3y6++OL08Y9/vNf+Dz74YJo0aVKqrq5OkydPTo899liJJy6+vqzJhAkTDnl7WLRoUekHL6K+3k4ONNACIaW+r8dPf/rTNGPGjFRTU5MmTpyYbr311hPuhwp/7hkAyBzXz2IAAMpDIAAAGYEAAGQEAgCQEQgAQEYgAAAZgQAAZAQCAJARCABARiDASWDevHmH/DPYGzduLPdowHHquP5zz8CxM2vWrPjmN7/Za9sf/MEf9OkcXV1dUVFREZWVfraAgc7/5XCSqKmpidGjR/d6u+uuu2LKlCkxbNiwGDduXNxwww3x2muvFY751re+FSNGjIiVK1fGOeecEzU1NbF58+bo6OiIm266KcaOHRvDhg2LGTNmxFNPPVW+KwcccwIBTmKVlZXxL//yL7F+/fr49re/HU8++WT8/d//fa99du/eHbfffnt84xvfiPXr18eoUaPixhtvjJaWlmhubo61a9fG3LlzY9asWfHiiy+W6ZoAx5q/5ggngXnz5sUDDzwQQ4YMKWy75JJLYsWKFb32e+ihh+K6666L7du3R8Tr9yBcddVVsWbNmjj33HMjImLz5s0xceLE2Lx5czQ0NBSOnTlzZkyfPj2++MUvluAaAcXmMQhwkvjTP/3TuPvuuwsfDxs2LJ544olYsmRJvPDCC9He3h779++PvXv3xu7du+OUU06JiIjq6uqYOnVq4bh169ZFV1dXTJo0qdf5Ozo64q1vfWtprgxQdAIBThLDhg2Ls846q/Dxb3/725g9e3Zcf/31ceutt8bIkSNj9erVMX/+/Ojs7CwEwtChQ6OioqJw3GuvvRZVVVXx3HPPRVVVVa/LeMtb3lKaKwMUnUCAk9Rzzz0X3d3dcccddxSelfDggw8e8bhp06ZFV1dXvPrqq3HhhRcWe0ygTDxIEU5SZ511Vuzbty+++tWvxqZNm+L++++PpUuXHvG4SZMmxeWXXx5XXnllfO9734vW1tZ49tlnY8mSJfHYY4+VYHKgFAQCnKTOPffcuPPOO+P222+Pd77znbF8+fJYsmTJUR37zW9+M6688sr49Kc/HWeffXZ84AMfiJ/97Gcxfvz4Ik8NlIpnMQAAGfcgAAAZgQAAZAQCAJARCABARiAAABmBAABkBAIAkBEIAEBGIAAAGYEAAGQEAgCQ+X+Ioxn+ptjYuAAAAABJRU5ErkJggg==\n"
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**10.Save Cleaned Dataset**"
+      ],
+      "metadata": {
+        "id": "jpqiTSKdTZ1q"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.to_csv('cleaned_titanic.csv', index=False)\n",
+        "\n",
+        "print(\"Dataset Saved Successfully\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "vbt7-tEiPA1t",
+        "outputId": "6036238b-46a8-4d8b-db03-fac23eea20d0"
+      },
+      "execution_count": 37,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Dataset Saved Successfully\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from google.colab import files\n",
+        "files.download('cleaned_titanic.csv')"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 17
+        },
+        "id": "VAoe9VIcPAy0",
+        "outputId": "656a40ea-cb1d-439e-993e-80407ff119cc"
+      },
+      "execution_count": 38,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "\n",
+              "    async function download(id, filename, size) {\n",
+              "      if (!google.colab.kernel.accessAllowed) {\n",
+              "        return;\n",
+              "      }\n",
+              "      const div = document.createElement('div');\n",
+              "      const label = document.createElement('label');\n",
+              "      label.textContent = `Downloading \"${filename}\": `;\n",
+              "      div.appendChild(label);\n",
+              "      const progress = document.createElement('progress');\n",
+              "      progress.max = size;\n",
+              "      div.appendChild(progress);\n",
+              "      document.body.appendChild(div);\n",
+              "\n",
+              "      const buffers = [];\n",
+              "      let downloaded = 0;\n",
+              "\n",
+              "      const channel = await google.colab.kernel.comms.open(id);\n",
+              "      // Send a message to notify the kernel that we're ready.\n",
+              "      channel.send({})\n",
+              "\n",
+              "      for await (const message of channel.messages) {\n",
+              "        // Send a message to notify the kernel that we're ready.\n",
+              "        channel.send({})\n",
+              "        if (message.buffers) {\n",
+              "          for (const buffer of message.buffers) {\n",
+              "            buffers.push(buffer);\n",
+              "            downloaded += buffer.byteLength;\n",
+              "            progress.value = downloaded;\n",
+              "          }\n",
+              "        }\n",
+              "      }\n",
+              "      const blob = new Blob(buffers, {type: 'application/binary'});\n",
+              "      const a = document.createElement('a');\n",
+              "      a.href = window.URL.createObjectURL(blob);\n",
+              "      a.download = filename;\n",
+              "      div.appendChild(a);\n",
+              "      a.click();\n",
+              "      div.remove();\n",
+              "    }\n",
+              "  "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "download(\"download_a38eb059-694e-450b-b83f-8a150b285170\", \"cleaned_titanic.csv\", 72610)"
+            ]
+          },
+          "metadata": {}
+        }
+      ]
+    }
+  ]
+}
